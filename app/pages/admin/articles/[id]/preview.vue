@@ -58,6 +58,18 @@
 
     <div v-if="scheduleOpen && article" class="schedule-box">
       <label for="schedule-at">Chop etish vaqti (Toshkent)</label>
+      <div class="schedule-quick">
+        <button
+          v-for="h in QUICK_HOURS"
+          :key="h.hour"
+          type="button"
+          class="btn btn--outline"
+          :disabled="busy"
+          @click="scheduleLocal = nextTashkentHour(h.hour)"
+        >
+          {{ h.label }}
+        </button>
+      </div>
       <input id="schedule-at" v-model="scheduleLocal" type="datetime-local" />
       <button
         class="btn btn--primary"
@@ -89,6 +101,12 @@
         🖼 Muqova rasmi yo'q — "Tahrirlash"da qo'shing (Telegram va Instagram
         postlari muqova bilan chiroyliroq chiqadi).
       </div>
+
+      <AdminVideoMaker
+        v-if="article.status === 'published'"
+        :key="article.id"
+        :article-id="article.id"
+      />
 
       <AdminFactCheck
         :article-id="article.id"
@@ -139,6 +157,21 @@ const error = ref("");
 const busy = ref(false);
 const coverBusy = ref(false);
 const scheduleOpen = ref(false);
+// Odamlar eng ko'p o'qiydigan vaqtlar: ertalab yo'lda va kechqurun
+const QUICK_HOURS = [
+  { hour: 8, label: "🌅 Ertalab 08:00" },
+  { hour: 18, label: "🌆 Kechqurun 18:00" },
+];
+/** Eng yaqin HH:00 (Toshkent), datetime-local formatida; o'tib ketgan bo'lsa — ertaga */
+const nextTashkentHour = (hour: number) => {
+  const TZ = 5 * 3600 * 1000;
+  const local = new Date(Date.now() + TZ);
+  const at = new Date(local);
+  at.setUTCHours(hour, 0, 0, 0);
+  if (at.getTime() <= local.getTime() + 5 * 60 * 1000)
+    at.setUTCDate(at.getUTCDate() + 1);
+  return at.toISOString().slice(0, 16);
+};
 const scheduleLocal = ref("");
 
 const isAi = computed(() => /Bilim Manba AI/.test(article.value?.source ?? ""));
@@ -390,6 +423,11 @@ const handleDelete = async () => {
   }
 }
 
+.schedule-quick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .schedule-box {
   display: flex;
   gap: 0.6rem;

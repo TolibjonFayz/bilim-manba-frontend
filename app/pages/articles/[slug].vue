@@ -180,6 +180,9 @@
               mode="bottom"
             />
 
+            <!-- Telegram kanalga taklif -->
+            <TelegramSubscribe />
+
             <!-- ARTICLE FOOTER -->
             <div class="article-footer">
               <!-- Teglar -->
