@@ -9,9 +9,9 @@
       <div>
         <h2 class="cq__title">🎬 Avtomatik video (Reels)</h2>
         <p class="cq__sub">
-          Yangi maqola audiosi tayyor bo'lgach, server undan ~45 soniyalik video
-          yasaydi (muqova, subtitr, ovoz) va Telegram kanal hamda Instagram
-          Reels'ga o'zi joylaydi. Har maqola uchun bir marta.
+          Yangi maqola audiosi tayyor bo'lgach, GitHub har 30 daqiqada undan
+          ~45 soniyalik video yasaydi (muqova, subtitr, ovoz), server esa uni
+          Telegram kanal va Instagram Reels'ga joylaydi. Har maqola uchun bir marta.
         </p>
       </div>
       <label v-if="st" class="switch" :class="{ 'is-on': st.enabled }">
@@ -59,27 +59,38 @@
       <p v-if="!st.instagramConfigured" class="cq__warn">
         Instagram ulanmagan — video faqat Telegram'ga chiqadi.
       </p>
+      <p v-if="!st.workerConfigured" class="cq__warn">
+        ⚠️ Render'da VIDEO_WORKER_TOKEN yo'q — video yasovchi (GitHub) ulana olmaydi.
+      </p>
+      <p v-else-if="workerStale" class="cq__warn">
+        ⚠️ GitHub video yasovchisi {{ st.workerSeenAt ? `oxirgi marta ${fmt(st.workerSeenAt)} da` : "hali" }}
+        ulanmagan. GitHub → bilim-manba-backend → Settings → Secrets'da
+        VIDEO_WORKER_TOKEN borligini tekshiring.
+      </p>
+      <p v-else class="cq__last">
+        ✅ GitHub video yasovchisi ulangan (oxirgi tekshiruv {{ fmt(st.workerSeenAt!) }}).
+      </p>
 
       <div class="cq__row vid-run">
         <p class="cq__last">
-          <template v-if="st.running">⏳ Video yasalmoqda (serverda 2–6 daqiqa)…</template>
-          <template v-else-if="st.lastTick">
+          <template v-if="st.lastTick">
             Oxirgi tekshiruv: {{ fmt(st.lastTick.at) }} —
             <b>{{ RESULT[st.lastTick.result] ?? st.lastTick.result }}</b>
             ({{ st.lastTick.reason }}<template v-if="st.lastTick.articleId">,
               maqola #{{ st.lastTick.articleId }}</template>)
           </template>
           <template v-else>
-            Har 15 daqiqada tekshiriladi.
-            <template v-if="st.pending">🆕 Navbatda yangi maqola bor.</template>
+            <template v-if="st.pending">🆕 Navbatda yangi maqola bor — 30 daqiqa ichida video yasaladi.</template>
+            <template v-else>Navbat bo'sh.</template>
           </template>
         </p>
         <button
+          v-if="hasUnposted"
           class="btn btn--outline cq__send"
-          :disabled="busy || st.running || !st.enabled || !st.pending"
+          :disabled="busy || !st.enabled"
           @click="runNow"
         >
-          ▶ Hozir yasash
+          🔁 Qayta joylash
         </button>
       </div>
 
@@ -108,7 +119,8 @@ type Status = {
   instagram: boolean;
   telegramConfigured: boolean;
   instagramConfigured: boolean;
-  running: boolean;
+  workerConfigured: boolean;
+  workerSeenAt: string | null;
   pending: boolean;
   lastTick: { at: string; result: string; reason: string; articleId?: number } | null;
   recent: {
@@ -127,6 +139,15 @@ const adminStore = useAdminStore();
 const st = ref<Status | null>(null);
 const busy = ref(false);
 const fmt = (iso: string) => formatDateTime(iso);
+// Ishchi har 30 daqiqada ulanadi; 2 soatdan ko'p jim bo'lsa — ogohlantirish
+const workerStale = computed(
+  () =>
+    !st.value?.workerSeenAt ||
+    Date.now() - Date.parse(st.value.workerSeenAt) > 2 * 3600 * 1000,
+);
+const hasUnposted = computed(
+  () => st.value?.recent.some((v) => v.url && v.error && v.fails < 3) ?? false,
+);
 const RESULT: Record<string, string> = {
   done: "✅ joylandi",
   failed: "⚠️ xato",
@@ -155,14 +176,14 @@ const runNow = async () => {
   ElMessage({
     type: res.data.started ? "success" : "warning",
     message: res.data.started
-      ? "Boshlandi — 2–6 daqiqadan keyin natija shu kartada chiqadi"
+      ? "Qayta joylanmoqda — 1–2 daqiqadan keyin natija shu kartada"
       : res.data.reason,
     duration: 6000,
   });
   let n = 0;
   const t = setInterval(async () => {
     await load();
-    if (++n >= 24 || (st.value && !st.value.running && n > 1)) clearInterval(t);
+    if (++n >= 6) clearInterval(t);
   }, 20000);
 };
 
