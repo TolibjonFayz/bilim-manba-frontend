@@ -52,6 +52,7 @@
     <AdminTgPreview />
     <AdminMailStatus />
     <AdminAudio />
+    <AdminVideoAuto />
 
     <!-- Quick links -->
     <div class="admin-quick">
