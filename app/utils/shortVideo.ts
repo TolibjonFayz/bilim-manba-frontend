@@ -156,19 +156,20 @@ export function drawFrame(ctx: CanvasRenderingContext2D, f: FrameInput) {
   ctx.font = `700 40px ${FONT}`;
   const brand = "📚 BILIM MANBA";
   const bw = ctx.measureText(brand).width + 56;
-  roundRect(ctx, 60, 120, bw, 76, 38);
+  // Instagram Reels sarlavhasi ostida qolmasin — pastroqda
+  roundRect(ctx, 60, 285, bw, 76, 38);
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.fill();
   ctx.fillStyle = "#fff";
-  ctx.fillText(brand, 88, 159);
+  ctx.fillText(brand, 88, 324);
   if (f.category) {
     ctx.font = `600 34px ${FONT}`;
     const cw = ctx.measureText(f.category).width + 48;
-    roundRect(ctx, 60 + bw + 16, 124, cw, 68, 34);
+    roundRect(ctx, 60 + bw + 16, 289, cw, 68, 34);
     ctx.fillStyle = "rgba(250,204,21,0.92)";
     ctx.fill();
     ctx.fillStyle = "#111";
-    ctx.fillText(f.category, 60 + bw + 40, 159);
+    ctx.fillText(f.category, 60 + bw + 40, 324);
   }
 
   if (f.t < f.clip) {
@@ -177,8 +178,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, f: FrameInput) {
     ctx.fillStyle = "#fff";
     ctx.shadowColor = "rgba(0,0,0,0.6)";
     ctx.shadowBlur = 18;
-    const tl = wrap(ctx, f.title, W - 120).slice(0, 4);
-    tl.forEach((l, i) => ctx.fillText(l, 60, 290 + i * 68));
+    const tl = wrap(ctx, f.title, W - 225).slice(0, 4);
+    tl.forEach((l, i) => ctx.fillText(l, 60, 455 + i * 68));
     ctx.shadowBlur = 0;
 
     // Subtitr: hozirgi bo'lak, katta va markazda-pastda
@@ -187,26 +188,27 @@ export function drawFrame(ctx: CanvasRenderingContext2D, f: FrameInput) {
       f.segments.filter((s) => s.start <= f.t).pop();
     if (seg) {
       ctx.font = `700 72px ${FONT}`;
-      const lines = wrap(ctx, seg.text, W - 160).slice(0, 4);
+      // O'ngdagi Instagram tugmalaridan chetda: chapga surilgan
+      const lines = wrap(ctx, seg.text, W - 330).slice(0, 4);
       const lh = 92;
-      const top = H * 0.64 - (lines.length * lh) / 2;
+      const top = H * 0.58 - (lines.length * lh) / 2;
+      const cx = (W - 105) / 2;
       const boxW =
         Math.max(...lines.map((l) => ctx.measureText(l).width)) + 80;
-      roundRect(ctx, (W - boxW) / 2, top - 30, boxW, lines.length * lh + 60, 32);
+      roundRect(ctx, cx - boxW / 2, top - 30, boxW, lines.length * lh + 60, 32);
       ctx.fillStyle = "rgba(0,0,0,0.62)";
       ctx.fill();
       ctx.textAlign = "center";
       ctx.fillStyle = "#fff";
-      lines.forEach((l, i) => ctx.fillText(l, W / 2, top + lh / 2 + i * lh));
+      lines.forEach((l, i) => ctx.fillText(l, cx, top + lh / 2 + i * lh));
       ctx.textAlign = "left";
     }
 
     // Pastki yozuv
     ctx.font = `600 40px ${FONT}`;
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.textAlign = "center";
-    ctx.fillText("🎧 Davomi — bilimmanba.uz", W / 2, H - 150);
-    ctx.textAlign = "left";
+    // Pastdagi Instagram izohi ustida, chapda
+    ctx.fillText("🎧 Davomi — bilimmanba.uz", 60, H - 435);
   } else {
     // Yakuniy kadr
     const a = Math.min(1, (f.t - f.clip) / 0.5);
