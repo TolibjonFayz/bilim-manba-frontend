@@ -13,6 +13,7 @@ Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /unsubscribe
 Disallow: /verify-email
+Disallow: /sinf
 
 # Profil sahifasi (shaxsiy ma'lumot)
 Disallow: /profile
@@ -32,6 +33,7 @@ Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /unsubscribe
 Disallow: /verify-email
+Disallow: /sinf
 Disallow: /profile
 Crawl-delay: 1
 Sitemap: https://bilimmanba.uz/sitemap.xml
@@ -48,6 +50,7 @@ Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /unsubscribe
 Disallow: /verify-email
+Disallow: /sinf
 Disallow: /profile
 Sitemap: https://bilimmanba.uz/sitemap.xml
 

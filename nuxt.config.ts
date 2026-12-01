@@ -164,6 +164,9 @@ export default defineNuxtConfig({
     "/reset-password": { ssr: false },
     "/unsubscribe": { ssr: false },
     "/verify-email": { ssr: false },
+    // "Sinf bilan test": o'quvchi/o'qituvchi sahifalari — shaxsiy, qidiruvga kirmaydi
+    "/sinf": { ssr: false, headers: { "X-Robots-Tag": "noindex" } },
+    "/sinf/**": { ssr: false, headers: { "X-Robots-Tag": "noindex" } },
   },
 
   plugins: ["~/plugins/auth.interceptor.ts"],

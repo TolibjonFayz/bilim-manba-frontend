@@ -5,6 +5,7 @@ export default defineNuxtRouteMiddleware((to) => {
   authStore.initAuth();
 
   if (!authStore.isLoggedIn) {
-    return navigateTo("/login");
+    // Kirgach o'sha sahifaga qaytsin (login sahifasi safeNext bilan tekshiradi)
+    return navigateTo({ path: "/login", query: { next: to.fullPath } });
   }
 });

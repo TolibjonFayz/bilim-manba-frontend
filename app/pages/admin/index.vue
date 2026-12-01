@@ -49,6 +49,7 @@
 
     <AdminKinoQueue />
     <AdminChannelQuiz />
+    <AdminChampion />
     <AdminTgPreview />
     <AdminMailStatus />
     <AdminAudio />

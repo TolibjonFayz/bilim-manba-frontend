@@ -20,6 +20,24 @@
       <p class="school__sub">{{ intro }}</p>
     </header>
 
+    <!-- O'qituvchilar: istalgan maqola testini sinfga havola bilan berish -->
+    <NuxtLink
+      v-if="!fan && !sinf"
+      to="/sinf"
+      class="teacher-cta"
+      data-track-area="maktab-oqituvchi"
+    >
+      <span class="teacher-cta__icon" aria-hidden="true">👩‍🏫</span>
+      <span class="teacher-cta__text">
+        <b>O'qituvchilar uchun: sinf bilan test</b>
+        <small
+          >Maqolani tanlang → sinf nomini yozing → havolani guruhga yuboring.
+          O'quvchilar ro'yxatdan o'tmasdan yechadi, natijalar bitta sahifada.</small
+        >
+      </span>
+      <span class="teacher-cta__go" aria-hidden="true">→</span>
+    </NuxtLink>
+
     <template v-if="all.length">
       <div class="filters">
         <div class="filters__row" role="group" aria-label="Fan bo'yicha">
@@ -270,6 +288,43 @@ useHead({
 </script>
 
 <style lang="scss" scoped>
+.teacher-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: $border-radius;
+  border: 1px dashed rgba(var(--c-primary-rgb), 0.45);
+  background: rgba(var(--c-primary-rgb), 0.05);
+  color: inherit;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: $primary;
+  }
+  &__icon {
+    font-size: 1.8rem;
+  }
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    small {
+      color: $text-secondary;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+  }
+  &__go {
+    color: $primary;
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
+}
+
 .school {
   padding-top: 2.5rem;
   padding-bottom: 4rem;

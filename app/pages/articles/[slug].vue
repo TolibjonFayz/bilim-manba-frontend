@@ -171,6 +171,14 @@
               :questions="article.quiz"
               :slug="article.slug"
             />
+            <!-- O'qituvchi: shu testni sinfiga havola bilan berish -->
+            <ClientOnly v-if="article?.quiz?.length">
+              <ClassQuizInvite
+                :key="`sinf-${article.slug}`"
+                :slug="article.slug"
+                :title="article.title"
+              />
+            </ClientOnly>
 
             <!-- Seriyaning keyingi qismi -->
             <ArticleSeries

@@ -81,6 +81,9 @@
                   <NuxtLink to="/reyting" class="navbar__dropdown-item"
                     >🏆 Reyting</NuxtLink
                   >
+                  <NuxtLink to="/sinf" class="navbar__dropdown-item"
+                    >👩‍🏫 Mening sinflarim</NuxtLink
+                  >
                   <button
                     class="navbar__dropdown-item navbar__dropdown-item--danger"
                     @click="handleLogout"
@@ -243,6 +246,12 @@
                 class="navbar__mobile-link"
                 @click="menuOpen = false"
                 >👤 Profil</NuxtLink
+              >
+              <NuxtLink
+                to="/sinf"
+                class="navbar__mobile-link"
+                @click="menuOpen = false"
+                >👩‍🏫 Mening sinflarim</NuxtLink
               >
               <button
                 class="navbar__mobile-link navbar__mobile-link--danger"
@@ -565,6 +574,42 @@ onUnmounted(() => {
       @media (max-width: $tablet) {
         display: flex;
       }
+    }
+  }
+
+  // Planshet/kichik noutbuk (769–1100px): havolalar, "Kirish" va "Ro'yxatdan
+  // o'tish" bir qatorga sig'masdan sahifa yon tomonga siljirdi (~95px)
+  @media (min-width: #{$tablet + 1}) and (max-width: 1100px) {
+    &__inner {
+      gap: 1rem;
+    }
+    &__link {
+      padding: 0.4rem 0.55rem;
+    }
+    &__actions {
+      gap: 0.4rem;
+
+      .btn {
+        padding: 0.55rem 1rem;
+      }
+    }
+    &__theme-btn {
+      margin-left: 0.4rem;
+    }
+  }
+  @media (min-width: #{$tablet + 1}) and (max-width: 960px) {
+    &__logo-text {
+      display: none;
+    }
+  }
+  // Eng tor oraliq: "Ro'yxatdan o'tish" yashiriladi ("Kirish" sahifasida ham bor)
+  @media (min-width: #{$tablet + 1}) and (max-width: 900px) {
+    &__link {
+      padding: 0.4rem 0.45rem;
+      font-size: 0.85rem;
+    }
+    &__actions .btn--primary {
+      display: none;
     }
   }
 
