@@ -9,7 +9,7 @@
       <div>
         <h2 class="cq__title">🎬 Avtomatik video (Reels)</h2>
         <p class="cq__sub">
-          Yangi maqola audiosi tayyor bo'lgach, GitHub har 30 daqiqada undan
+          Yangi maqola audiosi tayyor bo'lgach, server GitHub'ni chaqiradi va u
           ~45 soniyalik video yasaydi (muqova, subtitr, ovoz), server esa uni
           Telegram kanal va Instagram Reels'ga joylaydi. Har maqola uchun bir marta.
         </p>
@@ -71,6 +71,14 @@
         ✅ GitHub video yasovchisi ulangan (oxirgi tekshiruv {{ fmt(st.workerSeenAt!) }}).
       </p>
 
+      <p v-if="!st.dispatchConfigured" class="cq__warn">
+        ⚠️ Render'da GITHUB_DISPATCH_TOKEN yo'q — video faqat GitHub jadvali bilan
+        yasaladi (bir necha soat kechikishi mumkin).
+      </p>
+      <p v-else-if="st.dispatchError" class="cq__warn">
+        ⚠️ GitHub'ni chaqirib bo'lmadi: {{ st.dispatchError }}
+      </p>
+
       <div class="cq__row vid-run">
         <p class="cq__last">
           <template v-if="st.lastTick">
@@ -80,7 +88,7 @@
               maqola #{{ st.lastTick.articleId }}</template>)
           </template>
           <template v-else>
-            <template v-if="st.pending">🆕 Navbatda yangi maqola bor — 30 daqiqa ichida video yasaladi.</template>
+            <template v-if="st.pending">🆕 Navbatda yangi maqola bor — 15–20 daqiqa ichida video yasaladi.</template>
             <template v-else>Navbat bo'sh.</template>
           </template>
         </p>
@@ -121,6 +129,9 @@ type Status = {
   instagramConfigured: boolean;
   workerConfigured: boolean;
   workerSeenAt: string | null;
+  dispatchConfigured: boolean;
+  dispatchAt: string | null;
+  dispatchError: string | null;
   pending: boolean;
   lastTick: { at: string; result: string; reason: string; articleId?: number } | null;
   recent: {
