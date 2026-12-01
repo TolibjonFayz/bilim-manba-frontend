@@ -255,6 +255,8 @@ const reset = () => {
       font-weight: 700;
       color: $primary;
       user-select: all;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
   }
   &__again {

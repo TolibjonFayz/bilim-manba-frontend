@@ -46,7 +46,17 @@
       </header>
 
       <section class="res__card">
-        <h2 class="res__h2">O'quvchilar</h2>
+        <div class="res__row">
+          <h2 class="res__h2">O'quvchilar</h2>
+          <button
+            v-if="data.results.length"
+            type="button"
+            class="btn btn--outline res__small"
+            @click="downloadCsv"
+          >
+            ⬇️ Excel'ga yuklab olish
+          </button>
+        </div>
         <p v-if="!data.results.length" class="res__muted">
           Hali hech kim yechmagan. Havolani sinf guruhiga yuboring — natijalar
           shu yerda paydo bo'ladi.
@@ -159,6 +169,40 @@ const load = async () => {
   data.value = res.data;
 };
 
+/**
+ * Natijalar CSV (Excel ochadi): o'quvchi, ball, foiz, har savol, vaqt.
+ * Excel o'zbekcha harflarni to'g'ri o'qishi uchun BOM; ajratkich ";"
+ * (Excel'ning mahalliy sozlamasida vergul o'nlik belgisi bo'lishi mumkin).
+ * "=,+,-,@" bilan boshlangan ism formula bo'lib ishlamasligi uchun "'" qo'shiladi.
+ */
+const downloadCsv = () => {
+  const d = data.value;
+  if (!d) return;
+  const cell = (v: unknown) => {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["#", "O'quvchi", "To'g'ri", "Jami", "Foiz", ...d.questions.map((_, i) => `${i + 1}-savol`), "Vaqt"];
+  const rows = d.results.map((r, i) => [
+    i + 1,
+    r.student,
+    r.correct,
+    r.total,
+    `${r.percent}%`,
+    // 1 — to'g'ri, 0 — xato (Excel'da yig'ish/o'rtacha hisoblash oson)
+    ...d.questions.map((q, j) => (r.answers[j] === q.answer ? 1 : 0)),
+    formatDateTime(r.createdAt),
+  ]);
+  const csv = [head, ...rows].map((row) => row.map(cell).join(";")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${d.name.replace(/[^\p{L}\p{N}-]+/gu, "_")}-natijalar.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 const copy = async () => {
   try {
     await navigator.clipboard.writeText(link.value);
@@ -226,6 +270,18 @@ onMounted(load);
     font-weight: 800;
     margin-bottom: 1rem;
   }
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+
+    .res__h2 {
+      margin-bottom: 0;
+    }
+  }
   &__link {
     display: flex;
     flex-wrap: wrap;
@@ -243,6 +299,8 @@ onMounted(load);
       color: $primary;
       font-weight: 700;
       user-select: all;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
   }
   &__small {
