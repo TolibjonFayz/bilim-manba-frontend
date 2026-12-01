@@ -487,7 +487,7 @@ const summary = computed(() => {
   if (best && best.path !== art?.path)
     out.push(`🏅 Eng berilib o'qilgani: <b>«${esc(best.title)}»</b> — o'rtacha ${fmtDuration(best.avgSeconds)}.`);
   const dev = a.value.devices[0];
-  if (dev) out.push(`${deviceIcon(dev.name)} Tashrifchilarning <b>${Math.round((dev.visitors / Math.max(1, a.value.devices.reduce((s: number, d: any) => s + d.visitors, 0))) * 100)}%</b> i ${dev.name.toLowerCase()}dan.`);
+  if (dev) out.push(`${deviceIcon(dev.name)} Tashrifchilarning <b>${Math.round((dev.visitors / Math.max(1, a.value.devices.reduce((s: number, d: any) => s + d.visitors, 0))) * 100)}%</b> i ${esc(String(dev.name).toLowerCase())}dan.`);
   if (c.signups || c.subscribes)
     out.push(`✉️ <b>${fmtNum(c.signups)}</b> kishi ro'yxatdan o'tdi, <b>${fmtNum(c.subscribes)}</b> kishi email obunaga yozildi.`);
   if (c.bounceRate >= 60)

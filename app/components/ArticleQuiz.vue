@@ -52,6 +52,15 @@
     <div v-if="done" class="quiz__result" role="status">
       <div class="quiz__score">{{ score }}/{{ questions.length }}</div>
       <p class="quiz__verdict">{{ verdict }}</p>
+      <!-- Natijani ulashish: do'stlar ham shu testni yechishga keladi -->
+      <a
+        class="btn btn--primary quiz__share"
+        :href="shareHref"
+        target="_blank"
+        rel="noopener"
+        @click="onShare"
+        >📤 Natijani do'stlarga yuborish</a
+      >
       <!-- Ball: har o'quvchiga (mehmonga ham) har test uchun bir marta -->
       <ClientOnly>
         <p v-if="reward?.awarded" class="quiz__points">
@@ -153,6 +162,19 @@ const verdict = computed(() => {
     return "Yomon emas — maqolani yana bir ko'zdan kechirib chiqing 📖";
   return "Qayta o'qib, yana urinib ko'ring — albatta uddalaysiz 💪";
 });
+
+// Telegram'ning "kimga yuborish" oynasi: natija + shu maqola havolasi
+const shareHref = computed(() => {
+  const n = props.questions.length;
+  const url = `https://bilimmanba.uz/articles/${props.slug}?utm_source=telegram&utm_medium=quiz_share`;
+  const text =
+    score.value === n
+      ? `🧠 Men bu testda ${n}/${n} topdim! Siz-chi? Maqolani o'qib, kuchingizni sinab ko'ring 👇`
+      : `🧠 Men bu testda ${score.value}/${n} topdim. Siz ko'proq topa olasizmi? 👇`;
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+});
+const onShare = () =>
+  track("quiz_share", { slug: props.slug, correct: score.value });
 
 const optionClass = (i: number, j: number) => {
   const r = results.value[i];
@@ -401,6 +423,12 @@ const reset = () => {
   &__verdict {
     margin: 0.25rem 0 1rem;
     font-weight: 600;
+  }
+
+  &__share {
+    margin-bottom: 1rem;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.9rem;
   }
 
   &__points {

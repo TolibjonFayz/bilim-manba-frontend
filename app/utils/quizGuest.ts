@@ -54,5 +54,12 @@ export const quizPoints = (correct: number, total: number) =>
  */
 export function safeNext(next: unknown): string {
   const s = Array.isArray(next) ? next[0] : next;
-  return typeof s === "string" && /^\/(?![/\\])/.test(s) ? s : "/";
+  // Boshqaruv belgilari (tab, yangi qator) va "\" taqiqlangan: brauzer ularni
+  // olib tashlab "/\t/evil.com" ni "//evil.com" ga aylantirishi mumkin
+  return typeof s === "string" &&
+    s.length < 500 &&
+    /^\/(?![/\\])/.test(s) &&
+    !/[\u0000-\u001f\u007f\\]/.test(s)
+    ? s
+    : "/";
 }
