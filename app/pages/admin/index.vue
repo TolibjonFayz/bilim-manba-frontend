@@ -48,6 +48,7 @@
     </div>
 
     <AdminKinoQueue />
+    <AdminSportQueue />
     <AdminChannelQuiz />
     <AdminChampion />
     <AdminTgPreview />
