@@ -72,6 +72,8 @@
         <span>📖 Maqola o'qing, oxiridagi testni yeching — siz ham shu yerda bo'lasiz!</span>
         <NuxtLink to="/articles" class="btn btn--primary">Test yechish</NuxtLink>
       </div>
+      <!-- Taklif: do'st birinchi testini yechsa — +20 ball -->
+      <InviteFriends v-if="data?.me && data.me.quizzes > 0" path="/" />
 
       <div v-if="loading" class="rank__empty">Yuklanmoqda…</div>
       <div v-else-if="failed" class="rank__empty">

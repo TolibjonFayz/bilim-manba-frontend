@@ -63,6 +63,8 @@
       >
       <!-- Ball: har o'quvchiga (mehmonga ham) har test uchun bir marta -->
       <ClientOnly>
+        <!-- Yuqoridagi "Natijani yuborish" havolasiga taklif kodi qo'shiladi -->
+        <InviteFriends hint-only @code="(c) => (refCode = c)" />
         <p v-if="reward?.awarded" class="quiz__points">
           🏆 <strong>+{{ reward.points }} ball!</strong>
           <template v-if="reward.week?.rank">
@@ -163,10 +165,13 @@ const verdict = computed(() => {
   return "Qayta o'qib, yana urinib ko'ring — albatta uddalaysiz 💪";
 });
 
+// Taklif kodim (do'st shu havola bilan birinchi testini yechsa — +20 ball)
+const refCode = ref("");
 // Telegram'ning "kimga yuborish" oynasi: natija + shu maqola havolasi
 const shareHref = computed(() => {
   const n = props.questions.length;
-  const url = `https://bilimmanba.uz/articles/${props.slug}?utm_source=telegram&utm_medium=quiz_share`;
+  const refPart = refCode.value ? `&ref=${refCode.value}` : "";
+  const url = `https://bilimmanba.uz/articles/${props.slug}?utm_source=telegram&utm_medium=quiz_share${refPart}`;
   const text =
     score.value === n
       ? `🧠 Men bu testda ${n}/${n} topdim! Siz-chi? Maqolani o'qib, kuchingizni sinab ko'ring 👇`
@@ -228,7 +233,7 @@ const report = () => {
     method: "POST",
     baseURL: apiBase,
     headers: authHeaders(),
-    body: { correct: score.value, answers, guest: guest() },
+    body: { correct: score.value, answers, guest: guest(), ref: storedRef() },
   })
     .then((res) => {
       if (res && "awarded" in res) reward.value = res;
