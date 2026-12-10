@@ -292,6 +292,12 @@
               bitta qoralama yozilsin
             </label>
             <label class="ai-box__check">
+              <input v-model="ai.autoPublish" type="checkbox" />
+              Yozilgan maqola o'zi chiqsin — bugun
+              {{ String(aiSettings.autoFromHour ?? 9).padStart(2, "0") }}:00–{{ String(aiSettings.autoToHour ?? 23).padStart(2, "0") }}:00
+              oralig'ida tasodifiy vaqtda (Telegram'da xabar keladi, xohlasangiz bekor qilasiz)
+            </label>
+            <label class="ai-box__check">
               <input v-model="ai.autoSeries" type="checkbox" />
               Har {{ aiSettings.autoSeriesEveryDays ?? 10 }} kunda AI yangi
               seriya boshlasin (qismlari navbatga qo'yiladi)
@@ -308,8 +314,9 @@
             />
             <small class="ai-box__small">
               Navbat bo'sh bo'lsa — AI kunma-kun o'zi mavzu tanlaydi: Google'da qidirilayotgan, lekin saytda yo'q mavzu → maktab dasturidagi mavzu (o'quvchilar uchun, /maktab) → bo'limlar navbati (har bo'limdan bittadan, Kino'dan ikkita). Har maqolaga saytdagi yaqin maqolalarga havolalar qo'shiladi. 18+ va Islom qadriyatlariga zid mavzular yozilmaydi.
-              Ko'rib chiqilmagan {{ aiSettings.maxPending }} ta AI qoralama
-              to'planib qolsa, yangisi yozilmaydi.
+              Kuniga bitta maqola: sport kunlari (Admin bosh sahifasi → ⚽ Sport) — sport, kino navbatida film bo'lsa — kino.
+              <template v-if="!ai.autoPublish">Ko'rib chiqilmagan {{ aiSettings.maxPending }} ta AI qoralama
+              to'planib qolsa, yangisi yozilmaydi.</template>
             </small>
             <div class="ai-box__meta">
               <span>Oxirgi: {{ aiSettings.lastRun || "—" }}</span>
@@ -400,6 +407,7 @@ const ai = reactive({
   generating: false,
   daily: true,
   autoSeries: true,
+  autoPublish: true,
   topicsText: "",
   saving: false,
   elapsed: 0,
@@ -411,6 +419,7 @@ const loadAiSettings = async () => {
     aiSettings.value = res.data;
     ai.daily = res.data.daily;
     ai.autoSeries = res.data.autoSeries !== false;
+    ai.autoPublish = res.data.autoPublish !== false;
     ai.topicsText = (res.data.topics ?? []).join("\n");
   }
 };
@@ -498,6 +507,7 @@ const handleSaveAi = async () => {
   const res = await adminStore.updateDraftSettings({
     daily: ai.daily,
     autoSeries: ai.autoSeries,
+    autoPublish: ai.autoPublish,
     topics: ai.topicsText.split("\n"),
   });
   ai.saving = false;

@@ -379,6 +379,7 @@ export const useAdminStore = defineStore("admin", () => {
     daily?: boolean;
     topics?: string[];
     autoSeries?: boolean;
+    autoPublish?: boolean;
   }) {
     try {
       const res = await $fetch<any>("/admin/drafts/settings", {

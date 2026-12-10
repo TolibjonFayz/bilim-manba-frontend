@@ -4,11 +4,11 @@
       <div>
         <h2 class="kq__title">⚽ Sport maqolalari</h2>
         <p class="kq__sub">
-          Har kuni odatdagi kunlik maqoladan <strong>tashqari</strong> AI
-          bitta sport maqola yozadi va u soat {{ pad(st.publishHour) }}:00 da
-          saytga, Telegram va Instagram'ga o'zi chiqadi (yozilgach Telegram'da
-          xabar keladi — xohlasangiz tahrirlaysiz yoki bekor qilasiz). Avval
-          navbatdagi mavzular, navbat bo'sh bo'lsa — mavzuni AI o'zi tanlaydi.
+          Tanlangan kunlari o'sha kunning <strong>yagona</strong> maqolasi
+          sport bo'ladi va soat {{ pad(st.publishHour) }}:00 da saytga, Telegram
+          va Instagram'ga o'zi chiqadi (yozilgach Telegram'da xabar keladi —
+          xohlasangiz tahrirlaysiz yoki bekor qilasiz). Avval navbatdagi
+          mavzular, navbat bo'sh bo'lsa — mavzuni AI o'zi tanlaydi.
         </p>
       </div>
       <label class="switch" :class="{ 'is-on': st.daily }">
@@ -27,6 +27,21 @@
       "Sport" nomli kategoriya topilmadi — avval uni yarating.
     </p>
 
+    <div class="sp-days" role="group" aria-label="Sport kunlari">
+      <span class="sp-days__label">Sport kunlari:</span>
+      <button
+        v-for="(d, i) in DAYS"
+        :key="d"
+        type="button"
+        class="sp-days__chip"
+        :class="{ 'is-on': (st.days ?? []).includes(i + 1) }"
+        :disabled="busy"
+        @click="toggleDay(i + 1)"
+      >
+        {{ d }}
+      </button>
+    </div>
+
     <ol v-if="st.queue.length" class="kq__queue">
       <li v-for="(t, i) in st.queue" :key="t + i">
         <span class="kq__num">{{ i === 0 ? "Navbatda" : `${i + 1}-kun` }}</span>
@@ -35,7 +50,7 @@
       </li>
     </ol>
     <p v-else class="kq__empty">
-      Navbat bo'sh — har kuni sport mavzusini AI o'zi tanlaydi.
+      Navbat bo'sh — sport kunlari mavzuni AI o'zi tanlaydi.
     </p>
 
     <form class="kq__add" @submit.prevent="add">
@@ -115,6 +130,11 @@ const runNow = async () => {
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+const toggleDay = (d: number) => {
+  const cur: number[] = st.value.days ?? [];
+  save({ days: cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d] });
+};
 // Wikipedia havolasidan o'qiladigan nom: .../The_Odyssey_(2026_film) → The Odyssey (2026 film)
 const filmName = (t: string) => {
   const m = t.match(/wikipedia\.org\/wiki\/(.+)$/);
@@ -316,6 +336,35 @@ onMounted(load);
 
   &.is-on &__dot {
     transform: translateX(18px);
+  }
+}
+.sp-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 14px;
+
+  &__label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-right: 4px;
+  }
+  &__chip {
+    min-width: 40px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--c-border, #ccc);
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.is-on {
+      background: var(--c-primary-solid, #5850ec);
+      border-color: var(--c-primary-solid, #5850ec);
+      color: #fff;
+    }
   }
 }
 </style>
