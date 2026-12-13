@@ -176,6 +176,7 @@
                   <th>Ko'rinish</th>
                   <th>Klik</th>
                   <th>O'rin</th>
+                  <th>Yechim</th>
                 </tr>
               </thead>
               <tbody>
@@ -193,6 +194,30 @@
                   <td>{{ fmt(o.impressions) }}</td>
                   <td>{{ fmt(o.clicks) }}</td>
                   <td>{{ o.position }}</td>
+                  <td class="enrich-cell">
+                    <template v-if="articleSlug(o.page)">
+                      <span v-if="enrich[articleSlug(o.page)!]?.state === 'running'" class="tag tag--info">⏳ Boyitilmoqda…</span>
+                      <span v-else-if="enrich[articleSlug(o.page)!]?.state === 'done'" class="tag tag--ok"
+                        >✅ +{{ enrich[articleSlug(o.page)!].sections }} bo'lim, +{{ enrich[articleSlug(o.page)!].faq }} savol</span
+                      >
+                      <button
+                        v-else
+                        type="button"
+                        class="btn btn--outline btn--xs"
+                        :title="`Maqolaga shu so'rovlarga javob beradigan bo'limlar va savol-javob qo'shiladi: ${queriesFor(o.page).join(', ')}`"
+                        @click="startEnrich(o.page)"
+                      >
+                        ✨ Boyitish
+                      </button>
+                      <p v-if="enrich[articleSlug(o.page)!]?.state === 'failed'" class="enrich-err">
+                        ⚠️ {{ enrich[articleSlug(o.page)!].error }}
+                      </p>
+                    </template>
+                    <NuxtLink v-else-if="o.page && o.page.startsWith('/maktab')" :to="o.page" target="_blank" class="enrich-link"
+                      >Maktab sahifasi — AI shu sinf-fanga yangi mavzular yozadi</NuxtLink
+                    >
+                    <span v-else class="enrich-muted">—</span>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -438,6 +463,43 @@ const loadIndexing = async (refresh = false) => {
 };
 
 onMounted(load);
+
+// Boyitish: 2-sahifadagi maqolaga yangi bo'limlar va savol-javob (fonda, 1–2 daqiqa)
+const enrich = ref<Record<string, any>>({});
+const articleSlug = (page?: string | null) =>
+  page && page.startsWith("/articles/") ? decodeURIComponent(page.slice(10).split(/[?#]/)[0]!) : null;
+const queriesFor = (page: string) =>
+  (data.value?.opportunities ?? []).filter((o: any) => o.page === page).map((o: any) => o.key);
+const loadEnrich = async (slug: string) => {
+  const res = await adminStore.adminApi("GET", `/enrich?slug=${encodeURIComponent(slug)}`);
+  if (res.success && res.data) enrich.value = { ...enrich.value, [slug]: res.data };
+  return res.data;
+};
+const startEnrich = async (page: string) => {
+  const slug = articleSlug(page);
+  if (!slug) return;
+  const res = await adminStore.adminApi("POST", "/enrich", { slug, queries: queriesFor(page) });
+  if (!res.success) {
+    enrich.value = { ...enrich.value, [slug]: { state: "failed", error: res.message } };
+    return;
+  }
+  enrich.value = { ...enrich.value, [slug]: { state: "running" } };
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 8000));
+    const st = await loadEnrich(slug);
+    if (st && st.state !== "running") break;
+  }
+};
+// Avval boyitilganlarini ko'rsatish
+watch(
+  () => data.value?.opportunities,
+  (list) => {
+    for (const o of list ?? []) {
+      const s = articleSlug(o.page);
+      if (s && !enrich.value[s]) void loadEnrich(s);
+    }
+  },
+);
 
 const dmy = (s: string) => s.split("-").reverse().join(".");
 const fmt = (n: number) => Number(n || 0).toLocaleString("uz-UZ");
@@ -819,5 +881,27 @@ const coverageText = (state: string | null, verdict: string) => {
     margin-top: 0.35rem;
     color: $text-secondary;
   }
+}
+.enrich-cell {
+  min-width: 150px;
+}
+.btn--xs {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+.enrich-err {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--c-danger-text, #dc2626);
+}
+.enrich-link {
+  font-size: 0.8rem;
+}
+.enrich-muted {
+  opacity: 0.5;
+}
+.tag--ok {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--c-success-text, #15803d);
 }
 </style>
