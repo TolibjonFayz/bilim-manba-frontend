@@ -19,7 +19,15 @@ export const useAuthStore = defineStore("auth", () => {
       const parts = t.split(".");
       if (parts.length !== 3) throw new Error("Invalid token");
       const base64 = parts[1] as string;
-      const payload = JSON.parse(atob(base64));
+      const payload = JSON.parse(
+        atob(base64.replace(/-/g, "+").replace(/_/g, "/")),
+      );
+      // Muddati o'tgan token (JWT_EXPIRES_IN, 30 kun) — chiqib, qayta kirish kerak.
+      // Aks holda admin panel ochilib, hamma so'rov 401 bilan bo'sh qaytardi
+      if (payload.exp && payload.exp * 1000 <= Date.now()) {
+        logout();
+        return;
+      }
       user.value = {
         userId: payload.sub,
         email: payload.email,
