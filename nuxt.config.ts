@@ -150,6 +150,9 @@ export default defineNuxtConfig({
     "/sw.js": { headers: { "cache-control": "no-cache" } },
     "/reyting": { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=86400" } },
     "/maktab/**": { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=86400" } },
+    // 2026-12-13: maktabda "Kompyuter fanlari" → "Informatika" (bitta sahifa, eski havolalar ishlasin)
+    "/maktab/kompyuter-fanlari": { redirect: { to: "/maktab/informatika", statusCode: 301 } },
+    "/maktab/kompyuter-fanlari/**": { redirect: { to: "/maktab/informatika/**", statusCode: 301 } },
     "/about": { headers: { "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
     "/faq": { headers: { "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
     "/terms": { headers: { "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" } },

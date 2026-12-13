@@ -117,7 +117,16 @@
       </div>
     </template>
 
-    <p v-else class="school__empty">
+    <!-- Ko'p so'raladigan savollar (sinf + fan sahifasi): qidiruvdagi savollarga matnli javob -->
+    <section v-if="faq.length" class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="faq__title">Ko'p so'raladigan savollar</h2>
+      <details v-for="(f, i) in faq" :key="i" class="faq__item" :open="i === 0">
+        <summary class="faq__q">{{ f.q }}</summary>
+        <p class="faq__a">{{ f.a }}</p>
+      </details>
+    </section>
+
+    <p v-else-if="!all.length" class="school__empty">
       Maktab mavzulari tez orada qo'shiladi. Shu orada
       <NuxtLink to="/articles">maqolalarni</NuxtLink> o'qib turing.
     </p>
@@ -230,15 +239,45 @@ const intro = computed(() => {
   return `5–11-sinf dasturidagi mavzular: darsni tushunish, uy vazifasi va imtihonga tayyorlanish uchun. Har maqola oxirida "Asosiy fikrlar" va o'zingizni sinash uchun test bor.`;
 });
 
+// Qidiruv natijasidagi sarlavha: o'quvchi nima topishini aytadi (konspekt + test)
 const title =
-  fan || sinf
-    ? `${heading} — Bilim Manba`
-    : "Maktab o'quvchilari uchun — Bilim Manba";
-const description = computed(() =>
-  fan || sinf
+  fan && sinf
+    ? `${heading}: konspekt va testlar — Bilim Manba`
+    : fan || sinf
+      ? `${heading} — Bilim Manba`
+      : "Maktab o'quvchilari uchun — Bilim Manba";
+const topicNames = computed(() => filtered.value.map((a) => a.title.split(":")[0]!.trim()));
+const description = computed(() => {
+  if (fan && sinf) {
+    const names = topicNames.value.slice(0, 3).join(", ");
+    const d = `${sinf}-sinf ${lower(fan)} darsligidagi mavzular sodda o'zbek tilida${names ? `: ${names}` : ""}. Har mavzuda asosiy fikrlar va test.`;
+    return d.length > 160 ? `${d.slice(0, 157).replace(/[\s,]+\S*$/, "")}…` : d;
+  }
+  return fan || sinf
     ? intro.value
-    : "5–11-sinf dasturidagi mavzular sodda o'zbek tilida: tarix, biologiya, fizika, geografiya va boshqalar. Asosiy fikrlar va test bilan.",
-);
+    : "5–11-sinf dasturidagi mavzular sodda o'zbek tilida: tarix, biologiya, fizika, geografiya va boshqalar. Asosiy fikrlar va test bilan.";
+});
+
+const faq = computed(() => {
+  if (!fan || !sinf || !filtered.value.length) return [];
+  const f = lower(fan);
+  const n = filtered.value.length;
+  const names = topicNames.value.slice(0, 8).join(", ");
+  return [
+    {
+      q: `${sinf}-sinf ${f} darsida qanday mavzular o'tiladi?`,
+      a: `Bilim Manba'da ${sinf}-sinf ${f} bo'yicha hozircha ${n} ta mavzu sodda tilda tushuntirilgan: ${names}${n > 8 ? " va boshqalar" : ""}. Yangi mavzular muntazam qo'shib boriladi.`,
+    },
+    {
+      q: `Bu darslik o'rnini bosadimi yoki PDF bormi?`,
+      a: `Yo'q, bu darslikning o'zi emas. Bu darslikdagi mavzularning qisqa va tushunarli konspekti: asosiy tushunchalar, misollar va "Asosiy fikrlar". Darsni tushunish, uy vazifasi va nazorat ishiga tayyorlanish uchun qulay.`,
+    },
+    {
+      q: `Mavzuni tushunganimni qanday tekshiraman?`,
+      a: `Har mavzu oxirida qisqa test bor: javobni belgilashingiz bilan to'g'ri yoki noto'g'ri ekani va izohi chiqadi. To'plagan ballaringiz reytingda ko'rinadi. O'qituvchilar testni butun sinfga havola bilan berib, natijalarni bitta sahifada ko'rishi mumkin.`,
+    },
+  ];
+});
 
 // Tuzilgan ma'lumot: yo'l (breadcrumb) va maqolalar ro'yxati
 const jsonLd = computed(() => {
@@ -263,6 +302,19 @@ const jsonLd = computed(() => {
         })),
       },
     },
+    ...(faq.value.length
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faq.value.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          },
+        ]
+      : []),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -485,6 +537,36 @@ useHead({
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+.faq {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  background: $bg-primary;
+
+  &__title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+  }
+  &__item {
+    border-top: 1px solid $border-color;
+    padding: 0.75rem 0;
+    &:first-of-type {
+      border-top: 0;
+    }
+  }
+  &__q {
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  &__a {
+    margin-top: 0.5rem;
+    color: $text-secondary;
+    line-height: 1.6;
   }
 }
 </style>
