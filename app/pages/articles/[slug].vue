@@ -188,6 +188,9 @@
               mode="bottom"
             />
 
+            <!-- Maktab: shu sinf-fanning boshqa mavzulari -->
+            <ArticleSchoolMore v-if="article?.school" :school="article.school" />
+
             <!-- Telegram kanalga taklif -->
             <TelegramSubscribe />
 
