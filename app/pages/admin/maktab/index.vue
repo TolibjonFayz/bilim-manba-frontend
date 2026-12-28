@@ -13,7 +13,7 @@
       o'zgartirsangiz, darhol saqlanadi.
     </p>
 
-    <!-- Seshanba/payshanba maqolalari uchun mavzular navbati -->
+    <!-- Seshanba/payshanba/yakshanba maqolalari uchun mavzular navbati -->
     <section class="card">
       <div class="queue__head">
         <h2 class="section-title">
@@ -28,7 +28,7 @@
         </button>
       </div>
       <p class="queue__hint">
-        Har seshanba va payshanba AI shu ro'yxatning eng tepasidagi mavzuda
+        Har seshanba, payshanba va yakshanba AI shu ro'yxatning eng tepasidagi mavzuda
         maqola yozadi. 📖 belgisi mavzu darslik mundarijasidan olinganini
         bildiradi.
       </p>
