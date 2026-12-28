@@ -85,6 +85,48 @@
         </div>
       </div>
 
+      <!-- Darslik mavzulari ro'yxati: "6-sinf tarix mavzulari" deb qidirgan o'quvchi uchun -->
+      <section
+        v-if="syllabus"
+        class="syllabus"
+        aria-labelledby="syllabus-title"
+        data-track-area="maktab-darslik-royxati"
+      >
+        <h2 id="syllabus-title" class="syllabus__title">
+          {{ sinf }}-sinf {{ lower(fan!) }} darsligi mavzulari ro'yxati
+        </h2>
+        <p class="syllabus__note">
+          {{ syllabus.chapters.length > 1 ? `${syllabus.chapters.length} ta bo'lim, ` : ""
+          }}{{ topicCount }} ta mavzu<template v-if="linkedCount">,
+            shundan {{ linkedCount }} tasi saytda tushuntirilgan (rangli havolalar)</template
+          >.
+        </p>
+        <details
+          v-for="(c, i) in syllabus.chapters"
+          :key="c.title"
+          class="syllabus__chapter"
+          :open="i < 2"
+        >
+          <summary class="syllabus__chapter-title">
+            {{ c.title }} <small>{{ c.topics.length }} ta mavzu</small>
+          </summary>
+          <ul class="syllabus__topics">
+            <li v-for="t in c.topics" :key="t.title">
+              <NuxtLink v-if="t.slug" :to="`/articles/${t.slug}`">{{
+                t.title
+              }}</NuxtLink>
+              <template v-else>{{ t.title }}</template>
+            </li>
+          </ul>
+        </details>
+        <p class="syllabus__source">
+          Ro'yxat {{ syllabus.year }}-yil nashridagi darslik mundarijasi asosida
+          tuzildi{{ syllabus.partial ? " (darslikning birinchi yarmi)" : "" }}.
+          Maktabingizda boshqa nashr bo'lsa, tartibi biroz farq qilishi mumkin.
+        </p>
+      </section>
+
+      <h2 v-if="syllabus" class="school__h2">Tushuntirilgan mavzular</h2>
       <div class="school-grid">
         <NuxtLink
           v-for="a in filtered"
@@ -160,6 +202,15 @@ const { data, error } = await useAsyncData("school-list", () =>
 );
 useNoStoreUnless(!error.value);
 
+interface Syllabus {
+  year: number;
+  partial: boolean;
+  chapters: {
+    title: string;
+    topics: { title: string; slug: string | null }[];
+  }[];
+}
+
 const all = computed(() => data.value ?? []);
 const subjects = computed(() =>
   [...new Set(all.value.map((a) => a.subject))].sort((a, b) =>
@@ -218,6 +269,31 @@ if (bad) {
   });
 }
 
+// Darslik mavzulari (faqat fan + sinf sahifasida; ro'yxat bo'lmasa — null)
+const { data: syllabusData } = await useAsyncData(
+  `school-syllabus-${fan ?? ""}-${sinf ?? ""}`,
+  async () =>
+    fan && sinf
+      ? await $fetch<{ syllabus: Syllabus | null }>("/school/syllabus", {
+          baseURL: useRuntimeConfig().public.apiBase,
+          query: { subject: fan, grade: sinf },
+        }).catch(() => ({ syllabus: null }))
+      : { syllabus: null },
+);
+const syllabus = computed(() => syllabusData.value?.syllabus ?? null);
+const allTopics = computed(
+  () => syllabus.value?.chapters.flatMap((c) => c.topics) ?? [],
+);
+// Tavsif va FAQ uchun: bo'limlar; bitta bo'limli darslikda — mavzularning o'zi
+const sections = computed(() => {
+  const c = syllabus.value?.chapters ?? [];
+  return (c.length > 1 ? c : allTopics.value).map((x) => x.title);
+});
+const topicCount = computed(() => allTopics.value.length);
+const linkedCount = computed(
+  () => allTopics.value.filter((t) => t.slug).length,
+);
+
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const heading =
   fan && sinf
@@ -242,12 +318,19 @@ const intro = computed(() => {
 // Qidiruv natijasidagi sarlavha: o'quvchi nima topishini aytadi (konspekt + test)
 const title =
   fan && sinf
-    ? `${heading}: konspekt va testlar — Bilim Manba`
+    ? syllabus.value
+      ? `${heading} ro'yxati: konspekt va testlar — Bilim Manba`
+      : `${heading}: konspekt va testlar — Bilim Manba`
     : fan || sinf
       ? `${heading} — Bilim Manba`
       : "Maktab o'quvchilari uchun — Bilim Manba";
 const topicNames = computed(() => filtered.value.map((a) => a.title.split(":")[0]!.trim()));
 const description = computed(() => {
+  if (fan && sinf && syllabus.value) {
+    const parts = sections.value;
+    const d = `${sinf}-sinf ${lower(fan)} darsligidagi ${topicCount.value} ta mavzu ro'yxati: ${parts.join(", ")}. Sodda konspekt va testlar.`;
+    return d.length > 160 ? `${d.slice(0, 157).replace(/[\s,]+\S*$/, "")}…` : d;
+  }
   if (fan && sinf) {
     const names = topicNames.value.slice(0, 3).join(", ");
     const d = `${sinf}-sinf ${lower(fan)} darsligidagi mavzular sodda o'zbek tilida${names ? `: ${names}` : ""}. Har mavzuda asosiy fikrlar va test.`;
@@ -266,7 +349,9 @@ const faq = computed(() => {
   return [
     {
       q: `${sinf}-sinf ${f} darsida qanday mavzular o'tiladi?`,
-      a: `Bilim Manba'da ${sinf}-sinf ${f} bo'yicha hozircha ${n} ta mavzu sodda tilda tushuntirilgan: ${names}${n > 8 ? " va boshqalar" : ""}. Yangi mavzular muntazam qo'shib boriladi.`,
+      a: syllabus.value
+        ? `${sinf}-sinf ${f} darsligi${syllabus.value.partial ? "ning birinchi yarmi" : ""} quyidagi bo'limlardan iborat: ${sections.value.join("; ")}. Jami ${topicCount.value} ta asosiy mavzu, to'liq ro'yxati shu sahifada.`
+        : `Bilim Manba'da ${sinf}-sinf ${f} bo'yicha hozircha ${n} ta mavzu sodda tilda tushuntirilgan: ${names}${n > 8 ? " va boshqalar" : ""}. Yangi mavzular muntazam qo'shib boriladi.`,
     },
     {
       q: `Bu darslik o'rnini bosadimi yoki PDF bormi?`,
@@ -473,6 +558,69 @@ useHead({
     border-color: $primary;
     color: #fff;
   }
+}
+
+.syllabus {
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  background: $bg-primary;
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  &__note {
+    margin: 0.35rem 0 0.75rem;
+    color: $text-secondary;
+    line-height: 1.5;
+  }
+  &__chapter {
+    border-top: 1px solid $border-color;
+    padding: 0.7rem 0;
+  }
+  &__chapter-title {
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.4;
+
+    small {
+      margin-left: 0.35rem;
+      font-weight: 500;
+      color: $text-muted;
+      white-space: nowrap;
+    }
+  }
+  &__topics {
+    margin: 0.5rem 0 0.25rem;
+    padding-left: 1.4rem;
+    list-style: disc;
+    line-height: 1.75;
+    color: $text-secondary;
+
+    a {
+      color: $primary;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  }
+  &__source {
+    border-top: 1px solid $border-color;
+    padding-top: 0.75rem;
+    font-size: 0.82rem;
+    color: $text-muted;
+    line-height: 1.5;
+  }
+}
+
+.school__h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
 }
 
 .school-grid {
