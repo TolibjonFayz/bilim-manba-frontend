@@ -557,7 +557,7 @@ export const useAdminStore = defineStore("admin", () => {
 
   // Maktab bo'limi: GET — ro'yxat, PUT /:articleId — fan, sinf, yashirish
   async function schoolApi(
-    method: "GET" | "PUT",
+    method: "GET" | "PUT" | "POST",
     path = "",
     body?: Record<string, unknown>,
   ) {

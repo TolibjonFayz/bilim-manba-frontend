@@ -13,6 +13,67 @@
       o'zgartirsangiz, darhol saqlanadi.
     </p>
 
+    <!-- Seshanba/payshanba maqolalari uchun mavzular navbati -->
+    <section class="card">
+      <div class="queue__head">
+        <h2 class="section-title">
+          🗓 Keyingi mavzular <span v-if="queue">{{ queue.length }}</span>
+        </h2>
+        <button
+          class="btn btn--outline"
+          :disabled="queueBusy"
+          @click="queueAct('refill')"
+        >
+          {{ queueBusy === "refill" ? "AI o'ylayapti…" : "✨ Yangi mavzular" }}
+        </button>
+      </div>
+      <p class="queue__hint">
+        Har seshanba va payshanba AI shu ro'yxatning eng tepasidagi mavzuda
+        maqola yozadi. 📖 belgisi mavzu darslik mundarijasidan olinganini
+        bildiradi.
+      </p>
+      <p v-if="queueError" class="admin-school__empty">{{ queueError }}</p>
+      <p v-else-if="!queue" class="admin-school__empty">Yuklanmoqda…</p>
+      <p v-else-if="!queue.length" class="admin-school__empty">
+        Navbat bo'sh. Kuni kelganda AI o'zi to'ldiradi.
+      </p>
+      <ol v-else class="rows queue__rows">
+        <li v-for="(t, i) in queueShown" :key="t.topic" class="row">
+          <div class="row__main">
+            <span class="queue__title"
+              >{{ i + 1 }}. {{ t.fromBook ? "📖 " : "" }}{{ t.title }}</span
+            >
+            <span class="row__meta"
+              ><template v-if="t.grade">{{ t.grade }}-sinf · </template
+              >{{ t.subject }}</span
+            >
+          </div>
+          <button
+            v-if="i"
+            class="btn btn--outline row__btn"
+            :disabled="queueBusy"
+            @click="queueAct('first', t)"
+          >
+            ⬆ Birinchi
+          </button>
+          <button
+            class="btn btn--outline row__btn danger"
+            :disabled="queueBusy"
+            @click="queueAct('remove', t)"
+          >
+            🗑 O'chirish
+          </button>
+        </li>
+      </ol>
+      <button
+        v-if="queue && queue.length > 6"
+        class="btn btn--outline queue__more"
+        @click="queueAll = !queueAll"
+      >
+        {{ queueAll ? "Kamroq ko'rsatish" : `Hammasi (${queue.length})` }}
+      </button>
+    </section>
+
     <!-- Qo'lda qo'shish -->
     <form class="card add" @submit.prevent="add">
       <strong>➕ Maqola qo'shish</strong>
@@ -198,6 +259,49 @@ const load = async () => {
   loading.value = false;
 };
 
+// Mavzular navbati
+interface QueueTopic {
+  topic: string;
+  title: string;
+  subject: string;
+  grade: number | null;
+  fromBook: boolean;
+}
+const queue = ref<QueueTopic[] | null>(null);
+const queueAll = ref(false);
+const queueBusy = ref<false | string>(false);
+const queueError = ref("");
+const queueShown = computed(() =>
+  queueAll.value ? (queue.value ?? []) : (queue.value ?? []).slice(0, 6),
+);
+
+const loadQueue = async () => {
+  const res = await adminStore.schoolApi("GET", "/queue");
+  if (res.success) queue.value = res.data ?? [];
+  else queueError.value = res.message;
+};
+
+const queueAct = async (action: string, t?: QueueTopic) => {
+  queueBusy.value = action;
+  const res = await adminStore.schoolApi("POST", "/queue", {
+    action,
+    topic: t?.topic,
+  });
+  queueBusy.value = false;
+  if (!res.success) return ElMessage({ type: "error", message: res.message });
+  queue.value = res.data ?? [];
+  queueError.value = "";
+  ElMessage({
+    type: "success",
+    message:
+      action === "refill"
+        ? "✨ Yangi mavzular qo'shildi"
+        : action === "first"
+          ? `«${t!.title}» birinchi bo'ldi`
+          : `«${t!.title}» navbatdan o'chirildi`,
+  });
+};
+
 const save = async (
   r: Row,
   patch: Record<string, unknown>,
@@ -240,7 +344,7 @@ const add = async () => {
 };
 
 onMounted(async () => {
-  await Promise.all([load(), adminStore.getArticles()]);
+  await Promise.all([load(), loadQueue(), adminStore.getArticles()]);
 });
 </script>
 
@@ -325,6 +429,35 @@ onMounted(async () => {
 
   @media (max-width: $tablet) {
     grid-template-columns: 1fr;
+  }
+}
+
+.queue {
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  &__hint {
+    color: $text-secondary;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+  &__title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  &__rows .row__btn {
+    flex: 0 1 auto;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  &__more {
+    margin-top: 0.75rem;
   }
 }
 
